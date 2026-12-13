@@ -186,12 +186,12 @@ describe('computeHandicap', () => {
     expect(computeHandicap([r], RATINGS).records).toHaveLength(0);
   });
 
-  it('works with the default (estimated) Lakewood ratings', () => {
+  it('works with the default Lakewood ratings', () => {
     const rounds = [0, 1, 2].map((i) => makeRound(18, { date: day(i) }));
     const h = computeHandicap(rounds, DEFAULT_RATINGS);
-    // White 18: CR 66.6 / 118 → (113/118)·(90 − 66.6) = 22.4 → index 20.4
-    expect(h.records[0].differential).toBe(22.4);
-    expect(h.index).toBe(20.4);
+    // White 18: CR 69.0 / 118 → (113/118)·(90 − 69.0) = 20.1 → index 18.1
+    expect(h.records[0].differential).toBe(20.1);
+    expect(h.index).toBe(18.1);
   });
 });
 

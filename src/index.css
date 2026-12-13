@@ -824,6 +824,15 @@ main {
 .rating-head {
   font-weight: 700;
   margin-bottom: 0.4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.rating-source {
+  font-weight: 400;
+  text-align: right;
 }
 
 .rating-grid {

@@ -23,10 +23,17 @@ and calculating your **WHS / NGAP Handicap Index**. No GPS. You enter your stats
 
 ## Course & Slope Ratings
 
-The scorecard does not show Course Rating or Slope Rating, and the handicap formula needs both.
-The app ships with **estimates** based on yardage. To get an index that matches NGAP, enter the
-official values for each tee under **Settings → Course & Slope Ratings**. Ask the pro shop or
-check your NGAP account. Your handicap is recalculated as soon as you save.
+| Tee | Yards | Course Rating | Slope | Source |
+|---|---|---|---|---|
+| Gold | 6,687 | 73.1 | 125 | NGAP (listed there as "Blue 6687") |
+| Blue | 6,240 | 71.6 | 121 | NGAP (listed there as "Gold 6240") |
+| Silver | 6,052 | 70.8 | 120 | Estimated between Blue & White by yardage |
+| White | 5,661 | 69.0 | 118 | NGAP |
+| Red | 4,877 | 67.1 | 115 | NGAP |
+
+Tees are matched by yardage, because NGAP's names for the two back tees are swapped compared
+with the club scorecard. 9-hole ratings are not published, so each nine uses half the 18-hole
+Course Rating and the same Slope. All values can be changed under **Settings**.
 
 ## Live app (GitHub Pages)
 

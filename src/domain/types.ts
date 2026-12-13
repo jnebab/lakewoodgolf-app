@@ -55,7 +55,7 @@ export type CourseRatings = Record<TeeId, TeeRating>;
 
 export interface Settings {
   ratings: CourseRatings;
-  /** False until the user has confirmed the official ratings in Settings. */
+  /** True once the user has saved their own ratings in Settings; otherwise the built-in defaults are used. */
   ratingsConfirmed: boolean;
 }
 

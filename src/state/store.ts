@@ -20,12 +20,15 @@ export function parseAppData(raw: unknown): AppData {
     throw new Error('Unsupported backup format');
   }
   const defaults = defaultData();
+  const custom = Boolean(data.settings.ratingsConfirmed);
   return {
     version: 1,
     rounds: data.rounds,
     settings: {
-      ratingsConfirmed: Boolean(data.settings.ratingsConfirmed),
-      ratings: { ...defaults.settings.ratings, ...data.settings.ratings },
+      ratingsConfirmed: custom,
+      // Ratings the user never saved are the built-in defaults: always use the
+      // latest ones so updated official values reach existing installs.
+      ratings: custom ? { ...defaults.settings.ratings, ...data.settings.ratings } : defaults.settings.ratings,
     },
   };
 }

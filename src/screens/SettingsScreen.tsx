@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { DEFAULT_RATINGS, TEES } from '../data/course';
+import { DEFAULT_RATINGS, RATING_SOURCE, TEES } from '../data/course';
 import type { CourseRatings, Rating, TeeId } from '../domain/types';
 import { TeeBadge } from '../components/common';
 import { actions, getAppData, parseAppData, useAppData } from '../state/store';
@@ -69,13 +69,14 @@ export function SettingsScreen() {
       <section>
         <h2>Course & Slope Ratings</h2>
         <p className="muted small">
-          The handicap formula needs each tee's <strong>Course Rating</strong> and <strong>Slope Rating</strong>.
-          They are not printed on the scorecard. Ask the Lakewood pro shop or check your NGAP account, then enter them
-          here. Front/Back 9 values are used for 9-hole rounds.
-          {!settings.ratingsConfirmed && (
+          The handicap formula uses each tee's <strong>Course Rating</strong> and <strong>Slope Rating</strong>. The
+          defaults come from NGAP (matched by yardage). Silver isn't rated by NGAP, so it is estimated between Blue
+          and White. 9-hole rounds use half the 18-hole Course Rating and the same Slope. Edit them here if the club
+          publishes new values.
+          {settings.ratingsConfirmed && (
             <>
               {' '}
-              <strong>The values below are estimates from the yardage.</strong>
+              <strong>You are using your own saved values.</strong>
             </>
           )}
         </p>
@@ -84,6 +85,7 @@ export function SettingsScreen() {
           <div className="card rating-card" key={tee.id}>
             <div className="rating-head">
               <TeeBadge teeId={tee.id} />
+              <span className="muted small rating-source">{RATING_SOURCE[tee.id]}</span>
             </div>
             <div className="rating-grid">
               <span />
@@ -131,7 +133,7 @@ export function SettingsScreen() {
               setSaved(false);
             }}
           >
-            Reset to estimates
+            Reset to defaults
           </button>
         </div>
         {saved && <p className="success">Saved. Your handicap has been recalculated.</p>}

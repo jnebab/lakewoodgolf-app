@@ -71,12 +71,14 @@ export const totalYards = (holes: readonly HoleInfo[], tee: TeeId) =>
   holes.reduce((sum, h) => sum + h.yards[tee], 0);
 
 /**
- * The scorecard does not print Course Rating / Slope Rating. These defaults are
- * ESTIMATES from yardage (USGA yardage-rating approximation) so the app works
- * out of the box. Replace them in Settings with the official values from NGAP /
- * the club so the handicap matches your official index.
+ * Course Rating / Slope Rating per tee, from the NGAP tee list (matched by
+ * yardage: NGAP's names for the two back tees are swapped relative to the
+ * scorecard). Silver is not rated in NGAP, so it is interpolated by yardage
+ * between Blue and White. Red is NGAP's rating for that tee (usually a women's
+ * rating). 9-hole ratings are not published, so each nine gets half of the
+ * 18-hole Course Rating and the same Slope.
  */
-function estimate(courseRating: number, slope: number) {
+function rated(courseRating: number, slope: number) {
   const half = Math.round((courseRating / 2) * 10) / 10;
   return {
     courseRating,
@@ -87,9 +89,17 @@ function estimate(courseRating: number, slope: number) {
 }
 
 export const DEFAULT_RATINGS: CourseRatings = {
-  gold: estimate(71.3, 128),
-  blue: estimate(69.3, 124),
-  silver: estimate(68.4, 122),
-  white: estimate(66.6, 118),
-  red: estimate(63.1, 112),
+  gold: rated(73.1, 125),
+  blue: rated(71.6, 121),
+  silver: rated(70.8, 120),
+  white: rated(69.0, 118),
+  red: rated(67.1, 115),
+};
+
+export const RATING_SOURCE: Record<TeeId, string> = {
+  gold: 'NGAP',
+  blue: 'NGAP',
+  silver: 'Estimated from Blue & White by yardage',
+  white: 'NGAP',
+  red: 'NGAP',
 };

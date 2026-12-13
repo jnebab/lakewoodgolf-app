@@ -8,7 +8,7 @@ import { useAppData } from '../state/store';
 import { useHandicap } from '../state/useHandicap';
 
 export function HomeScreen() {
-  const { rounds, settings } = useAppData();
+  const { rounds } = useAppData();
   const handicap = useHandicap();
   const inProgress = rounds.filter((r) => r.status === 'in-progress');
   const recent = sortRoundsChronologically(rounds.filter((r) => r.status === 'completed')).reverse().slice(0, 5);
@@ -32,12 +32,6 @@ export function HomeScreen() {
         )}
       </section>
 
-      {!settings.ratingsConfirmed && (
-        <a className="notice" href={hrefFor({ name: 'settings' })}>
-          <strong>Using estimated Course/Slope Ratings.</strong> Enter the official Lakewood ratings in Settings to
-          match your NGAP index. →
-        </a>
-      )}
 
       {inProgress.map((r) => {
         const s = roundStats(r);
