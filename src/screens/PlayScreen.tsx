@@ -1,7 +1,8 @@
+import { useEffect, useRef } from 'react';
 import { FORMAT_LABELS, holesForFormat } from '../data/course';
 import { playingCourseHandicap, strokesReceived } from '../domain/handicap';
 import { formatToPar, holeWarnings, isHoleScored, roundStats } from '../domain/stats';
-import { PracticeToggle, Stepper, TeeBadge } from '../components/common';
+import { Counter, PracticeToggle, Stepper, TeeBadge } from '../components/common';
 import { formatCourseHandicap } from '../utils/format';
 import { hrefFor, navigate } from '../state/router';
 import { actions, emptyHole, useAppData } from '../state/store';
@@ -13,6 +14,12 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
   const { rounds, settings } = useAppData();
   const handicap = useHandicap();
   const round = rounds.find((r) => r.id === roundId);
+  const stripRef = useRef<HTMLElement>(null);
+
+  // Keep the current hole visible in the hole strip (e.g. hole 16 on a small phone).
+  useEffect(() => {
+    stripRef.current?.querySelector('.current')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [hole, roundId]);
 
   if (!round) {
     return (
@@ -60,11 +67,16 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
   return (
     <div className="screen play">
       <div className="play-meta muted small">
-        <TeeBadge teeId={round.teeId} /> · {FORMAT_LABELS[round.format]} ·{' '}
-        {round.practice ? <span className="pill pill--practice">Practice</span> : <>Course Hcp {formatCourseHandicap(ch)}</>}
+        <a href={hrefFor({ name: 'home' })} className="play-exit" aria-label="Leave round (it stays saved)">
+          ‹ Home
+        </a>
+        <span>
+          <TeeBadge teeId={round.teeId} /> · {FORMAT_LABELS[round.format]} ·{' '}
+          {round.practice ? <span className="pill pill--practice">Practice</span> : <>Hcp {formatCourseHandicap(ch)}</>}
+        </span>
       </div>
 
-      <nav className="hole-strip" aria-label="Holes">
+      <nav className="hole-strip" aria-label="Holes" ref={stripRef}>
         {holes.map((h) => {
           const s = round.holes[h.number];
           const diff = isHoleScored(s) ? s.strokes - h.par : null;
@@ -102,12 +114,13 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
             <small>Hcp</small>
             <strong>{current.strokeIndex}</strong>
           </div>
+          {shots !== null && (
+            <div title="Handicap strokes you get on this hole">
+              <small>Shots</small>
+              <strong className="shots">{shots > 0 ? `+${shots}` : shots < 0 ? `−${-shots}` : '0'}</strong>
+            </div>
+          )}
         </div>
-        {shots !== null && shots !== 0 && (
-          <div className="shots-received" title="Handicap strokes on this hole">
-            {shots > 0 ? `${'●'.repeat(shots)} stroke${shots > 1 ? 's' : ''}` : `gives ${-shots}`}
-          </div>
-        )}
       </section>
 
       {readOnly && (
@@ -121,7 +134,7 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
         <div className="score-block">
           <Stepper
             label="Strokes"
-            hint="total on the hole"
+            hint="incl. penalties"
             value={stats.strokes}
             min={1}
             startAt={current.par}
@@ -144,27 +157,11 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
         </div>
 
         <Stepper label="Putts" value={stats.putts} max={10} onChange={(v) => update({ putts: v })} />
-        <Stepper
-          label="Chips / pitches"
-          hint="short-game shots around the green"
-          value={stats.chips}
-          max={10}
-          onChange={(v) => update({ chips: v })}
-        />
-        <Stepper
-          label="Greenside bunker"
-          hint="shots from a greenside bunker"
-          value={stats.bunker}
-          max={10}
-          onChange={(v) => update({ bunker: v })}
-        />
-        <Stepper
-          label="Penalty strokes"
-          hint="OB, water, unplayable (count them in strokes too)"
-          value={stats.penalties}
-          max={10}
-          onChange={(v) => update({ penalties: v })}
-        />
+        <div className="counter-row">
+          <Counter label="Chips" name="Chips / pitches" value={stats.chips} onChange={(v) => update({ chips: v })} />
+          <Counter label="Bunker" name="Greenside bunker" value={stats.bunker} onChange={(v) => update({ bunker: v })} />
+          <Counter label="Penalty" name="Penalty strokes" value={stats.penalties} onChange={(v) => update({ penalties: v })} />
+        </div>
 
         {warnings.map((w) => (
           <p key={w} className="warning">
@@ -173,20 +170,17 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
         ))}
       </fieldset>
 
-      <div className="running-total">
-        <span>
-          Thru {totals.holesPlayed}: <strong>{totals.strokes || '–'}</strong>
-          {totals.holesPlayed > 0 && <> ({formatToPar(totals.toPar)})</>}
-        </span>
-        <span>
-          Putts <strong>{totals.putts}</strong>
-        </span>
-      </div>
-
-      <div className="play-nav">
-        <button type="button" className="btn" disabled={pos === 0} onClick={() => goTo(holes[pos - 1].number)}>
-          {pos > 0 ? `‹ Hole ${holes[pos - 1].number}` : '‹ Back'}
+      <div className="action-bar">
+        <button type="button" className="btn" disabled={pos === 0} onClick={() => goTo(holes[pos - 1].number)} aria-label="Previous hole">
+          {pos > 0 ? `‹ ${holes[pos - 1].number}` : '‹'}
         </button>
+        <div className="action-total" aria-live="polite">
+          <span>
+            Thru {totals.holesPlayed}: <strong>{totals.strokes || '–'}</strong>
+            {totals.holesPlayed > 0 && <> ({formatToPar(totals.toPar)})</>}
+          </span>
+          <small>Putts {totals.putts}</small>
+        </div>
         {pos < holes.length - 1 ? (
           <button type="button" className="btn btn--primary" onClick={() => goTo(holes[pos + 1].number)}>
             Hole {holes[pos + 1].number} ›
@@ -197,7 +191,7 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
           </a>
         ) : (
           <button type="button" className="btn btn--primary" onClick={finish}>
-            {missing.length ? `Finish (${missing.length} left)` : 'Finish round ✓'}
+            {missing.length ? `Finish (${missing.length})` : 'Finish ✓'}
           </button>
         )}
       </div>

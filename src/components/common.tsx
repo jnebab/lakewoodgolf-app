@@ -69,3 +69,31 @@ export function PracticeToggle({ checked, onChange }: { checked: boolean; onChan
     </label>
   );
 }
+
+interface CounterProps {
+  /** Short label shown on screen. */
+  label: string;
+  /** Full name used for screen readers. */
+  name: string;
+  value: number;
+  max?: number;
+  onChange: (value: number) => void;
+}
+
+/** Compact counter for secondary stats, laid out three to a row on phones. */
+export function Counter({ label, name, value, max = 10, onChange }: CounterProps) {
+  return (
+    <div className="counter">
+      <span className="counter-label">{label}</span>
+      <output aria-label={name}>{value}</output>
+      <div className="counter-buttons">
+        <button type="button" aria-label={`Decrease ${name}`} disabled={value <= 0} onClick={() => onChange(Math.max(0, value - 1))}>
+          −
+        </button>
+        <button type="button" aria-label={`Increase ${name}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))}>
+          +
+        </button>
+      </div>
+    </div>
+  );
+}

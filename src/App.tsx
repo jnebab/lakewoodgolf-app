@@ -36,7 +36,7 @@ export default function App() {
   const activeTab = route.name === 'round' || route.name === 'play' ? 'history' : route.name;
 
   return (
-    <div className="app">
+    <div className={`app${route.name === 'play' ? ' app--play' : ''}`}>
       <header className="app-header">
         <a href={hrefFor({ name: 'home' })} className="brand">
           <span className="brand-name">Lakewood</span>
@@ -46,6 +46,7 @@ export default function App() {
       <main>
         <Screen route={route} />
       </main>
+      {route.name !== 'play' && (
       <nav className="tab-bar" aria-label="Main">
         {NAV.map((item) => (
           <a
@@ -59,6 +60,7 @@ export default function App() {
           </a>
         ))}
       </nav>
+      )}
       <footer className="sr-only">
         {COURSE_NAME}, {COURSE_LOCATION}
       </footer>

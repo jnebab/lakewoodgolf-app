@@ -21,7 +21,11 @@ and calculating your **WHS / NGAP Handicap Index**. No GPS. You enter your stats
     with another 9-hole score before that
 - **Stats**: putts, chips/pitches and bunker shots per 18, greens in regulation (derived from
   strokes − putts), scrambling, sand saves, and 1-putts and 3-putts.
-- Works offline after the first visit. You can add it to your phone's home screen.
+- **Made for phones**: the hole-entry screen fits on one screen, even on an iPhone SE or a 320px
+  Android. Its Prev/Next bar stays fixed at the bottom, and buttons are at least 44px tall.
+  Tapping + quickly never zooms the page, and landscape mode is supported.
+- Works offline after the first visit. Add it to your Home Screen (Share → Add to Home Screen)
+  to use it like an app with a proper icon.
 - Data stays on your device (localStorage), with JSON export and import for backups.
 
 ## Course & Slope Ratings
