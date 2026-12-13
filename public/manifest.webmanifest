@@ -1,0 +1,11 @@
+{
+  "name": "Lakewood Golf Round Tracker",
+  "short_name": "Lakewood Golf",
+  "description": "Track rounds and stats at Lakewood Golf & Country Club and see your WHS / NGAP handicap index.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f2",
+  "theme_color": "#14532d",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

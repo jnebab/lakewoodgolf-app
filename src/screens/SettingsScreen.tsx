@@ -1,0 +1,199 @@
+import { useRef, useState } from 'react';
+import { DEFAULT_RATINGS, RATING_SOURCE, TEES } from '../data/course';
+import type { CourseRatings, Rating, TeeId } from '../domain/types';
+import { TeeBadge } from '../components/common';
+import { actions, getAppData, parseAppData, useAppData } from '../state/store';
+
+type Part = 'full' | 'front' | 'back';
+
+function readRating(r: CourseRatings[TeeId], part: Part): Rating {
+  return part === 'full' ? { courseRating: r.courseRating, slope: r.slope } : r[part];
+}
+
+export function SettingsScreen() {
+  const { settings } = useAppData();
+  const [draft, setDraft] = useState<CourseRatings>(settings.ratings);
+  const [saved, setSaved] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const setValue = (tee: TeeId, part: Part, key: keyof Rating, raw: string) => {
+    const value = Number(raw);
+    setSaved(false);
+    setDraft((d) => {
+      const t = d[tee];
+      const next =
+        part === 'full' ? { ...t, [key]: value } : { ...t, [part]: { ...t[part], [key]: value } };
+      return { ...d, [tee]: next };
+    });
+  };
+
+  const valid = TEES.every((t) =>
+    (['full', 'front', 'back'] as Part[]).every((p) => {
+      const r = readRating(draft[t.id], p);
+      return r.courseRating > 0 && r.slope >= 55 && r.slope <= 155;
+    }),
+  );
+
+  const save = () => {
+    actions.updateSettings({ ratings: draft, ratingsConfirmed: true });
+    setSaved(true);
+  };
+
+  const exportData = () => {
+    const blob = new Blob([JSON.stringify(getAppData(), null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lakewood-golf-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importData = async (file: File) => {
+    try {
+      const data = parseAppData(JSON.parse(await file.text()));
+      if (!window.confirm(`Replace all current data with ${data.rounds.length} rounds from the backup?`)) return;
+      actions.replaceAll(data);
+      setDraft(data.settings.ratings);
+      setMessage(`Imported ${data.rounds.length} rounds.`);
+    } catch (e) {
+      setMessage(`Import failed: ${(e as Error).message}`);
+    }
+  };
+
+  return (
+    <div className="screen">
+      <h1>Settings</h1>
+
+      <section>
+        <h2>Course & Slope Ratings</h2>
+        <p className="muted small">
+          The handicap formula uses each tee's <strong>Course Rating</strong> and <strong>Slope Rating</strong>. The
+          defaults come from NGAP (matched by yardage). Silver isn't rated by NGAP, so it is estimated between Blue
+          and White. 9-hole rounds use half the 18-hole Course Rating and the same Slope. Edit them here if the club
+          publishes new values.
+          {settings.ratingsConfirmed && (
+            <>
+              {' '}
+              <strong>You are using your own saved values.</strong>
+            </>
+          )}
+        </p>
+
+        {TEES.map((tee) => (
+          <div className="card rating-card" key={tee.id}>
+            <div className="rating-head">
+              <TeeBadge teeId={tee.id} />
+              <span className="muted small rating-source">{RATING_SOURCE[tee.id]}</span>
+            </div>
+            <div className="rating-grid">
+              <span />
+              <span className="muted small">Rating</span>
+              <span className="muted small">Slope</span>
+              {(['full', 'front', 'back'] as Part[]).map((part) => {
+                const r = readRating(draft[tee.id], part);
+                const label = part === 'full' ? '18 holes' : part === 'front' ? 'Front 9' : 'Back 9';
+                return (
+                  <div className="rating-row" key={part}>
+                    <span>{label}</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step="0.1"
+                      aria-label={`${tee.name} ${label} course rating`}
+                      value={Number.isFinite(r.courseRating) ? r.courseRating : ''}
+                      onChange={(e) => setValue(tee.id, part, 'courseRating', e.target.value)}
+                    />
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      step="1"
+                      aria-label={`${tee.name} ${label} slope rating`}
+                      value={Number.isFinite(r.slope) ? r.slope : ''}
+                      onChange={(e) => setValue(tee.id, part, 'slope', e.target.value)}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+
+        {!valid && <p className="warning">Slope must be between 55 and 155 and Course Rating must be positive.</p>}
+        <div className="button-row">
+          <button type="button" className="btn btn--primary" disabled={!valid} onClick={save}>
+            Save ratings
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setDraft(structuredClone(DEFAULT_RATINGS));
+              setSaved(false);
+            }}
+          >
+            Reset to defaults
+          </button>
+        </div>
+        {saved && <p className="success">Saved. Your handicap has been recalculated.</p>}
+      </section>
+
+      <section>
+        <h2>Backup</h2>
+        <p className="muted small">
+          Rounds are stored only on this device, in this browser. Export a backup now and then, or to move to another
+          phone.
+        </p>
+        <div className="button-row">
+          <button type="button" className="btn" onClick={exportData}>
+            Export backup
+          </button>
+          <button type="button" className="btn" onClick={() => fileInput.current?.click()}>
+            Import backup
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void importData(file);
+              e.target.value = '';
+            }}
+          />
+        </div>
+        {message && <p className="muted">{message}</p>}
+      </section>
+
+      <section>
+        <h2>About the handicap</h2>
+        <p className="muted small">
+          NGAP uses the World Handicap System. This app follows the same rules: Net Double Bogey hole caps, Score
+          Differential = 113 ÷ Slope × (Adjusted Gross Score − Course Rating), average of the best 8 of your last 20
+          differentials (fewer while you have under 20 scores), Exceptional Score Reduction, and soft/hard caps. A
+          9-hole score is combined with an expected 9-hole score from your current index (an approximation, because
+          the official table is not published). Until you have an index, two 9-hole scores are paired. The
+          Playing Conditions Calculation is assumed to be 0. Your official NGAP index may differ slightly.
+        </p>
+      </section>
+
+      <section>
+        <h2>Danger zone</h2>
+        <button
+          type="button"
+          className="btn btn--danger"
+          onClick={() => {
+            if (window.confirm('Delete ALL rounds and settings from this device?')) {
+              actions.resetAll();
+              setDraft(structuredClone(DEFAULT_RATINGS));
+            }
+          }}
+        >
+          Delete all data
+        </button>
+      </section>
+    </div>
+  );
+}

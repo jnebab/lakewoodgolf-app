@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { aggregateStats, formatToPar, holeWarnings, roundStats } from './stats';
+import type { Round } from './types';
+
+function round(holes: Round['holes'], status: Round['status'] = 'completed'): Round {
+  return { id: 'x', date: '2026-01-01', teeId: 'blue', format: 'front9', holes, status, createdAt: 1 };
+}
+
+describe('roundStats', () => {
+  it('derives GIR, scrambling and sand saves from strokes and putts', () => {
+    const r = round({
+      1: { strokes: 4, putts: 2, chips: 0, bunker: 0 }, // par 4, GIR, par
+      2: { strokes: 5, putts: 1, chips: 1, bunker: 0 }, // par 4, missed GIR, bogey
+      3: { strokes: 3, putts: 1, chips: 0, bunker: 1 }, // par 3, missed GIR, sand save
+      4: { strokes: 7, putts: 3, chips: 0, bunker: 0 }, // par 5, GIR (4 to green? 7−3=4 > 3) → no
+      5: { strokes: null, putts: 0, chips: 0, bunker: 0 },
+    });
+    const s = roundStats(r);
+    expect(s.holesPlayed).toBe(4);
+    expect(s.strokes).toBe(19);
+    expect(s.par).toBe(16);
+    expect(s.toPar).toBe(3);
+    expect(s.putts).toBe(7);
+    expect(s.chips).toBe(1);
+    expect(s.bunker).toBe(1);
+    expect(s.greensInRegulation).toBe(1);
+    expect(s.scrambleChances).toBe(3);
+    expect(s.scrambles).toBe(1);
+    expect(s.sandSaveChances).toBe(1);
+    expect(s.sandSaves).toBe(1);
+    expect(s.onePutts).toBe(2);
+    expect(s.threePutts).toBe(1);
+  });
+});
+
+describe('aggregateStats', () => {
+  it('normalises to 18 holes and skips rounds in progress', () => {
+    const nine = round(Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [n, { strokes: 5, putts: 2, chips: 1, bunker: 0 }])));
+    const a = aggregateStats([nine, { ...nine, status: 'in-progress' }]);
+    expect(a.rounds).toBe(1);
+    expect(a.avgPuttsPer18).toBe(36);
+    expect(a.chipsPer18).toBe(18);
+  });
+});
+
+describe('holeWarnings', () => {
+  it('flags impossible combinations', () => {
+    expect(holeWarnings(1, { strokes: 3, putts: 2, chips: 1, bunker: 0 })).toHaveLength(1);
+    expect(holeWarnings(1, { strokes: 4, putts: 2, chips: 1, bunker: 0 })).toHaveLength(0);
+  });
+});
+
+describe('formatToPar', () => {
+  it('formats relative scores', () => {
+    expect(formatToPar(0)).toBe('E');
+    expect(formatToPar(5)).toBe('+5');
+    expect(formatToPar(-2)).toBe('-2');
+  });
+});
