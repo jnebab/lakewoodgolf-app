@@ -20,10 +20,11 @@ export function parseAppData(raw: unknown): AppData {
     throw new Error('Unsupported backup format');
   }
   const defaults = defaultData();
+  const rounds = data.rounds.map(normalizeRound);
   const custom = Boolean(data.settings.ratingsConfirmed);
   return {
     version: 1,
-    rounds: data.rounds,
+    rounds,
     settings: {
       ratingsConfirmed: custom,
       // Ratings the user never saved are the built-in defaults: always use the
@@ -31,6 +32,13 @@ export function parseAppData(raw: unknown): AppData {
       ratings: custom ? { ...defaults.settings.ratings, ...data.settings.ratings } : defaults.settings.ratings,
     },
   };
+}
+
+/** Fills in fields added after a round was saved (older versions of the app). */
+function normalizeRound(round: Round): Round {
+  const holes: Record<number, HoleStats> = {};
+  for (const [n, h] of Object.entries(round.holes ?? {})) holes[Number(n)] = { ...emptyHole(), ...h };
+  return { ...round, practice: Boolean(round.practice), holes };
 }
 
 function load(): AppData {
@@ -88,14 +96,14 @@ const newId = () =>
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 export function emptyHole(): HoleStats {
-  return { strokes: null, putts: 0, chips: 0, bunker: 0 };
+  return { strokes: null, putts: 0, chips: 0, bunker: 0, penalties: 0 };
 }
 
 const mapRound = (id: string, fn: (r: Round) => Round) =>
   setState((s) => ({ ...s, rounds: s.rounds.map((r) => (r.id === id ? fn(r) : r)) }));
 
 export const actions = {
-  createRound(input: { date: string; teeId: TeeId; format: RoundFormat }): string {
+  createRound(input: { date: string; teeId: TeeId; format: RoundFormat; practice: boolean }): string {
     const id = newId();
     const holes: Record<number, HoleStats> = {};
     for (const h of holesForFormat(input.format)) holes[h.number] = emptyHole();
@@ -108,7 +116,7 @@ export const actions = {
     mapRound(roundId, (r) => ({ ...r, holes: { ...r.holes, [hole]: { ...r.holes[hole], ...patch } } }));
   },
 
-  updateRound(roundId: string, patch: Partial<Pick<Round, 'date' | 'teeId'>>) {
+  updateRound(roundId: string, patch: Partial<Pick<Round, 'date' | 'teeId' | 'practice'>>) {
     mapRound(roundId, (r) => ({ ...r, ...patch }));
   },
 

@@ -33,11 +33,12 @@ export function HistoryScreen() {
                   <div>
                     {formatDate(r.date)}{' '}
                     {r.status === 'in-progress' && <span className="pill">in progress</span>}
+                    {r.practice && <span className="pill pill--practice">practice</span>}
                     {recordId && handicap.countingRecordIds.has(recordId) && <span className="pill pill--counting">counts</span>}
                     {recordId && !latest20.has(recordId) && <span className="pill pill--old">older than last 20</span>}
                   </div>
                   <div className="muted small">
-                    <TeeBadge teeId={r.teeId} /> · {FORMAT_LABELS[r.format]} · {s.putts} putts · {s.chips} chips · {s.bunker} bunker
+                    <TeeBadge teeId={r.teeId} /> · {FORMAT_LABELS[r.format]} · {s.putts} putts · {s.chips} chips · {s.bunker} bunker · {s.penalties} pen
                   </div>
                 </div>
                 <div className="list-right">
@@ -49,7 +50,9 @@ export function HistoryScreen() {
                       ? 'awaiting 9'
                       : info?.differential != null
                         ? `Diff ${info.differential.toFixed(1)} → ${formatIndex(info.indexAfter)}`
-                        : r.status === 'in-progress'
+                        : r.practice && r.status === 'completed'
+                          ? 'not counted'
+                          : r.status === 'in-progress'
                           ? `${s.holesPlayed}/${s.holesInRound} holes`
                           : ''}
                   </div>

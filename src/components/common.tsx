@@ -57,3 +57,15 @@ export function StatTile({ label, value, sub }: { label: string; value: string; 
     </div>
   );
 }
+
+export function PracticeToggle({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
+  return (
+    <label className="toggle-row">
+      <span>
+        <strong>Practice round</strong>
+        <small>Stats are kept, but it never counts toward your handicap.</small>
+      </span>
+      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    </label>
+  );
+}

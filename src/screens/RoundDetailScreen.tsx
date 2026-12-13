@@ -1,7 +1,7 @@
 import { FORMAT_LABELS, holesForFormat, totalYards } from '../data/course';
 import { ratingFor } from '../domain/handicap';
 import { formatToPar, holeGir, isHoleScored, roundStats } from '../domain/stats';
-import { StatTile, TeeBadge } from '../components/common';
+import { PracticeToggle, StatTile, TeeBadge } from '../components/common';
 import { fmt, formatCourseHandicap, formatDate, formatIndex } from '../utils/format';
 import { hrefFor, navigate } from '../state/router';
 import { actions, useAppData } from '../state/store';
@@ -50,6 +50,7 @@ export function RoundDetailScreen({ roundId }: { roundId: string }) {
         <TeeBadge teeId={round.teeId} /> · {FORMAT_LABELS[round.format]} · {totalYards(holes, round.teeId).toLocaleString()} yds
         · CR {rating.courseRating.toFixed(1)} / Slope {rating.slope}
         {round.status === 'in-progress' && <> · <strong>in progress</strong></>}
+        {round.practice && <> <span className="pill pill--practice">Practice</span></>}
       </p>
 
       <div className="stat-grid">
@@ -57,9 +58,16 @@ export function RoundDetailScreen({ roundId }: { roundId: string }) {
         <StatTile label="Putts" value={String(s.putts)} sub={`${s.onePutts} one-putt · ${s.threePutts} three-putt`} />
         <StatTile label="Chips & pitches" value={String(s.chips)} />
         <StatTile label="Bunker shots" value={String(s.bunker)} sub={s.sandSaveChances ? `${s.sandSaves}/${s.sandSaveChances} sand saves` : undefined} />
+        <StatTile label="Penalty strokes" value={String(s.penalties)} />
         <StatTile label="Greens in reg." value={`${s.greensInRegulation}/${s.holesPlayed}`} />
         <StatTile label="Scrambling" value={s.scrambleChances ? `${s.scrambles}/${s.scrambleChances}` : '—'} />
       </div>
+
+      <PracticeToggle checked={round.practice} onChange={(practice) => actions.updateRound(round.id, { practice })} />
+
+      {round.practice && (
+        <p className="muted small">This is a practice round, so it doesn't count toward your Handicap Index.</p>
+      )}
 
       {info && (
         <section className="card handicap-card">
@@ -106,6 +114,7 @@ export function RoundDetailScreen({ roundId }: { roundId: string }) {
                 <th>Putts</th>
                 <th>Chip</th>
                 <th>Bunk</th>
+                <th>Pen</th>
                 <th>GIR</th>
               </tr>
             </thead>
@@ -123,6 +132,7 @@ export function RoundDetailScreen({ roundId }: { roundId: string }) {
                     <td>{hs?.putts ?? '–'}</td>
                     <td>{hs?.chips ?? '–'}</td>
                     <td>{hs?.bunker ?? '–'}</td>
+                    <td>{hs?.penalties ?? '–'}</td>
                     <td>{scored ? (holeGir(h.par, hs) ? '✓' : '') : ''}</td>
                   </tr>
                 );
@@ -137,6 +147,7 @@ export function RoundDetailScreen({ roundId }: { roundId: string }) {
                 <td>{nine.reduce((a, h) => a + (round.holes[h.number]?.putts ?? 0), 0)}</td>
                 <td>{nine.reduce((a, h) => a + (round.holes[h.number]?.chips ?? 0), 0)}</td>
                 <td>{nine.reduce((a, h) => a + (round.holes[h.number]?.bunker ?? 0), 0)}</td>
+                <td>{nine.reduce((a, h) => a + (round.holes[h.number]?.penalties ?? 0), 0)}</td>
                 <td>{nine.filter((h) => { const hs = round.holes[h.number]; return isHoleScored(hs) && holeGir(h.par, hs); }).length}</td>
               </tr>
             </tfoot>

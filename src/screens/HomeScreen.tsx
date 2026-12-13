@@ -41,6 +41,7 @@ export function HomeScreen() {
               <div className="card-title">Continue round</div>
               <div className="muted">
                 {formatDate(r.date)} · <TeeBadge teeId={r.teeId} /> · {FORMAT_LABELS[r.format]}
+                {r.practice && <span className="pill pill--practice">Practice</span>}
               </div>
               <div className="muted">
                 {s.holesPlayed}/{s.holesInRound} holes · {s.strokes || '–'} strokes
@@ -71,6 +72,7 @@ export function HomeScreen() {
             <StatTile label="Scrambling" value={fmt(stats.scramblePct, 0, '%')} />
             <StatTile label="Sand saves" value={fmt(stats.sandSavePct, 0, '%')} />
             <StatTile label="3-putts" value={fmt(stats.threePuttsPer18)} />
+            <StatTile label="Penalty strokes" value={fmt(stats.penaltiesPer18)} />
           </div>
         </section>
       )}
@@ -89,7 +91,10 @@ export function HomeScreen() {
                 <li key={r.id}>
                   <a className="list-row" href={hrefFor({ name: 'round', roundId: r.id })}>
                     <div>
-                      <div>{formatDate(r.date)}</div>
+                      <div>
+                        {formatDate(r.date)}
+                        {r.practice && <span className="pill pill--practice">practice</span>}
+                      </div>
                       <div className="muted small">
                         <TeeBadge teeId={r.teeId} /> · {FORMAT_LABELS[r.format]} · {s.putts} putts
                       </div>
@@ -99,7 +104,7 @@ export function HomeScreen() {
                         {s.strokes} <span className="muted small">{formatToPar(s.toPar)}</span>
                       </div>
                       <div className="muted small">
-                        {info?.pending ? 'awaiting 9' : info?.differential != null ? `Diff ${info.differential.toFixed(1)}` : ''}
+                        {r.practice ? 'not counted' : info?.pending ? 'awaiting 9' : info?.differential != null ? `Diff ${info.differential.toFixed(1)}` : ''}
                       </div>
                     </div>
                   </a>
@@ -112,8 +117,8 @@ export function HomeScreen() {
 
       {rounds.length === 0 && (
         <p className="empty">
-          No rounds yet. Start a round, pick your tee box, and record strokes, putts, chips/pitches and greenside
-          bunker shots hole by hole.
+          No rounds yet. Start a round, pick your tee box, and record strokes, putts, chips/pitches, greenside
+          bunker shots and penalties hole by hole.
         </p>
       )}
     </div>

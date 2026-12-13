@@ -1,7 +1,7 @@
 import { FORMAT_LABELS, holesForFormat } from '../data/course';
 import { playingCourseHandicap, strokesReceived } from '../domain/handicap';
 import { formatToPar, holeWarnings, isHoleScored, roundStats } from '../domain/stats';
-import { Stepper, TeeBadge } from '../components/common';
+import { PracticeToggle, Stepper, TeeBadge } from '../components/common';
 import { formatCourseHandicap } from '../utils/format';
 import { hrefFor, navigate } from '../state/router';
 import { actions, emptyHole, useAppData } from '../state/store';
@@ -39,6 +39,13 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
   const update = (patch: Parameters<typeof actions.updateHole>[2]) => actions.updateHole(round.id, current.number, patch);
   const goTo = (n: number) => navigate({ name: 'play', roundId: round.id, hole: n }, { replace: true });
 
+  const remove = () => {
+    if (window.confirm('Delete this round? This cannot be undone.')) {
+      actions.deleteRound(round.id);
+      navigate({ name: 'home' }, { replace: true });
+    }
+  };
+
   const finish = () => {
     if (missing.length > 0) {
       goTo(missing[0].number);
@@ -53,7 +60,8 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
   return (
     <div className="screen play">
       <div className="play-meta muted small">
-        <TeeBadge teeId={round.teeId} /> · {FORMAT_LABELS[round.format]} · Course Hcp {formatCourseHandicap(ch)}
+        <TeeBadge teeId={round.teeId} /> · {FORMAT_LABELS[round.format]} ·{' '}
+        {round.practice ? <span className="pill pill--practice">Practice</span> : <>Course Hcp {formatCourseHandicap(ch)}</>}
       </div>
 
       <nav className="hole-strip" aria-label="Holes">
@@ -150,6 +158,13 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
           max={10}
           onChange={(v) => update({ bunker: v })}
         />
+        <Stepper
+          label="Penalty strokes"
+          hint="OB, water, unplayable (count them in strokes too)"
+          value={stats.penalties}
+          max={10}
+          onChange={(v) => update({ penalties: v })}
+        />
 
         {warnings.map((w) => (
           <p key={w} className="warning">
@@ -170,7 +185,7 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
 
       <div className="play-nav">
         <button type="button" className="btn" disabled={pos === 0} onClick={() => goTo(holes[pos - 1].number)}>
-          ‹ Hole {pos > 0 ? holes[pos - 1].number : ''}
+          {pos > 0 ? `‹ Hole ${holes[pos - 1].number}` : '‹ Back'}
         </button>
         {pos < holes.length - 1 ? (
           <button type="button" className="btn btn--primary" onClick={() => goTo(holes[pos + 1].number)}>
@@ -197,6 +212,14 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
         <p className="muted small center">
           Missing scores on hole{missing.length > 1 ? 's' : ''} {missing.map((h) => h.number).join(', ')}
         </p>
+      )}
+      {!readOnly && (
+        <>
+          <PracticeToggle checked={round.practice} onChange={(practice) => actions.updateRound(round.id, { practice })} />
+          <button type="button" className="danger-link" onClick={remove}>
+            Delete this round
+          </button>
+        </>
       )}
     </div>
   );

@@ -27,6 +27,8 @@ export interface HoleStats {
   chips: number;
   /** Greenside bunker shots. */
   bunker: number;
+  /** Penalty strokes (already included in `strokes`). */
+  penalties: number;
 }
 
 export interface Round {
@@ -38,6 +40,8 @@ export interface Round {
   /** Keyed by hole number (1–18). Only the holes in the format are present. */
   holes: Record<number, HoleStats>;
   status: RoundStatus;
+  /** Practice rounds are tracked for stats but never count toward the handicap. */
+  practice: boolean;
   createdAt: number;
 }
 

@@ -8,7 +8,10 @@ and calculating your **WHS / NGAP Handicap Index**. No GPS. You enter your stats
 - **Tee boxes**: Gold, Blue, Silver, White and Red, with per-hole yardages, pars and handicap
   (stroke index) taken from the official scorecard.
 - **Round length**: 18 holes, Front 9 or Back 9.
-- **Per hole**: total strokes, putts, chip/pitch shots, and greenside bunker shots.
+- **Per hole**: total strokes, putts, chip/pitch shots, greenside bunker shots and penalty strokes.
+- **Practice rounds**: mark a round as practice, when you start it or later. Its stats are kept,
+  but it never counts toward your handicap.
+- **Delete** a round from its summary screen, or while you are playing it.
 - **Handicap Index** using World Handicap System rules (the system NGAP uses):
   - Net Double Bogey cap per hole (par + 5 until you have an index)
   - Score Differential = 113 ÷ Slope × (Adjusted Gross Score − Course Rating)

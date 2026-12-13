@@ -11,6 +11,7 @@ export interface RoundStats {
   putts: number;
   chips: number;
   bunker: number;
+  penalties: number;
   /** Green in regulation: strokes − putts ≤ par − 2. */
   greensInRegulation: number;
   onePutts: number;
@@ -42,6 +43,7 @@ export function roundStats(round: Round): RoundStats {
     putts: 0,
     chips: 0,
     bunker: 0,
+    penalties: 0,
     greensInRegulation: 0,
     onePutts: 0,
     threePutts: 0,
@@ -59,6 +61,7 @@ export function roundStats(round: Round): RoundStats {
     s.putts += h.putts;
     s.chips += h.chips;
     s.bunker += h.bunker;
+    s.penalties += h.penalties;
     if (h.putts === 1) s.onePutts += 1;
     if (h.putts >= 3) s.threePutts += 1;
     const gir = holeGir(hole.par, h);
@@ -81,9 +84,11 @@ export function roundStats(round: Round): RoundStats {
 export function holeWarnings(holeNumber: number, stats: HoleStats): string[] {
   const warnings: string[] = [];
   if (stats.strokes == null) return warnings;
-  const used = stats.putts + stats.chips + stats.bunker;
+  const used = stats.putts + stats.chips + stats.bunker + stats.penalties;
   if (used >= stats.strokes) {
-    warnings.push('Putts + chips + bunker shots should be fewer than total strokes (you need a shot to reach the green area).');
+    warnings.push(
+      'Putts + chips + bunker shots + penalties should be fewer than total strokes (total strokes include penalties).',
+    );
   }
   if (stats.strokes > getHole(holeNumber).par + 10) warnings.push('That is a very high score. Double-check it.');
   return warnings;
@@ -98,6 +103,7 @@ export interface AggregateStats {
   puttsPerHole: number | null;
   chipsPer18: number | null;
   bunkerPer18: number | null;
+  penaltiesPer18: number | null;
   girPct: number | null;
   scramblePct: number | null;
   sandSavePct: number | null;
@@ -120,6 +126,7 @@ export function aggregateStats(rounds: readonly Round[]): AggregateStats {
     puttsPerHole: holes === 0 ? null : sum('putts') / holes,
     chipsPer18: per18(sum('chips'), holes),
     bunkerPer18: per18(sum('bunker'), holes),
+    penaltiesPer18: per18(sum('penalties'), holes),
     girPct: pct(sum('greensInRegulation'), holes),
     scramblePct: pct(sum('scrambles'), sum('scrambleChances')),
     sandSavePct: pct(sum('sandSaves'), sum('sandSaveChances')),

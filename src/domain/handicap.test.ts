@@ -36,10 +36,10 @@ function makeRound(
       const extra = Math.floor(overPar / list.length) + (i < overPar % list.length ? 1 : 0);
       strokes = h.par + extra;
     }
-    holes[h.number] = { strokes, putts: 2, chips: 0, bunker: 0 };
+    holes[h.number] = { strokes, putts: 2, chips: 0, bunker: 0, penalties: 0 };
   });
   seq += 1;
-  return { id: `r${seq}`, date, teeId: 'white', format, holes, status: 'completed', createdAt: seq };
+  return { id: `r${seq}`, date, teeId: 'white', format, holes, status: 'completed', practice: false, createdAt: seq };
 }
 
 const day = (n: number) => new Date(Date.UTC(2026, 0, 1 + n)).toISOString().slice(0, 10);
@@ -179,6 +179,15 @@ describe('computeHandicap', () => {
     // index 18.0 → expected 0.52·18 + 1.2 = 10.56; 9 + 10.56 = 19.56 → 19.6
     expect(h.byRound[nine.id].differential).toBe(19.6);
     expect(h.records.at(-1)?.source).toBe('9-hole + expected');
+  });
+
+  it('never counts practice rounds', () => {
+    const rounds = [0, 1, 2].map((i) => makeRound(18, { date: day(i) }));
+    const practice = { ...makeRound(0, { date: day(3) }), practice: true };
+    const h = computeHandicap([...rounds, practice], RATINGS);
+    expect(h.records).toHaveLength(3);
+    expect(h.byRound[practice.id]).toBeUndefined();
+    expect(h.index).toBe(16);
   });
 
   it('ignores rounds that are still in progress', () => {

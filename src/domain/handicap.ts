@@ -191,7 +191,7 @@ export function sortRoundsChronologically(rounds: readonly Round[]): Round[] {
 
 /** Replays every completed round in date order and builds the handicap record. */
 export function computeHandicap(rounds: readonly Round[], ratings: CourseRatings): HandicapSummary {
-  const completed = sortRoundsChronologically(rounds.filter((r) => r.status === 'completed'));
+  const completed = sortRoundsChronologically(rounds.filter((r) => r.status === 'completed' && !r.practice));
   const records: ScoreRecord[] = [];
   const byRound: Record<string, RoundHandicapInfo> = {};
   const history: IndexHistoryEntry[] = [];

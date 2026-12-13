@@ -3,17 +3,17 @@ import { aggregateStats, formatToPar, holeWarnings, roundStats } from './stats';
 import type { Round } from './types';
 
 function round(holes: Round['holes'], status: Round['status'] = 'completed'): Round {
-  return { id: 'x', date: '2026-01-01', teeId: 'blue', format: 'front9', holes, status, createdAt: 1 };
+  return { id: 'x', date: '2026-01-01', teeId: 'blue', format: 'front9', holes, status, practice: false, createdAt: 1 };
 }
 
 describe('roundStats', () => {
   it('derives GIR, scrambling and sand saves from strokes and putts', () => {
     const r = round({
-      1: { strokes: 4, putts: 2, chips: 0, bunker: 0 }, // par 4, GIR, par
-      2: { strokes: 5, putts: 1, chips: 1, bunker: 0 }, // par 4, missed GIR, bogey
-      3: { strokes: 3, putts: 1, chips: 0, bunker: 1 }, // par 3, missed GIR, sand save
-      4: { strokes: 7, putts: 3, chips: 0, bunker: 0 }, // par 5, GIR (4 to green? 7−3=4 > 3) → no
-      5: { strokes: null, putts: 0, chips: 0, bunker: 0 },
+      1: { strokes: 4, putts: 2, chips: 0, bunker: 0, penalties: 0 }, // par 4, GIR, par
+      2: { strokes: 5, putts: 1, chips: 1, bunker: 0, penalties: 0 }, // par 4, missed GIR, bogey
+      3: { strokes: 3, putts: 1, chips: 0, bunker: 1, penalties: 0 }, // par 3, missed GIR, sand save
+      4: { strokes: 7, putts: 3, chips: 0, bunker: 0, penalties: 0 }, // par 5, GIR (4 to green? 7−3=4 > 3) → no
+      5: { strokes: null, putts: 0, chips: 0, bunker: 0, penalties: 0 },
     });
     const s = roundStats(r);
     expect(s.holesPlayed).toBe(4);
@@ -35,7 +35,7 @@ describe('roundStats', () => {
 
 describe('aggregateStats', () => {
   it('normalises to 18 holes and skips rounds in progress', () => {
-    const nine = round(Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [n, { strokes: 5, putts: 2, chips: 1, bunker: 0 }])));
+    const nine = round(Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [n, { strokes: 5, putts: 2, chips: 1, bunker: 0, penalties: 0 }])));
     const a = aggregateStats([nine, { ...nine, status: 'in-progress' }]);
     expect(a.rounds).toBe(1);
     expect(a.avgPuttsPer18).toBe(36);
@@ -43,10 +43,22 @@ describe('aggregateStats', () => {
   });
 });
 
+describe('penalties', () => {
+  it('totals penalty strokes per round and per 18', () => {
+    const r = round({
+      1: { strokes: 6, putts: 2, chips: 0, bunker: 0, penalties: 1 },
+      2: { strokes: 7, putts: 2, chips: 0, bunker: 0, penalties: 2 },
+    });
+    expect(roundStats(r).penalties).toBe(3);
+    expect(aggregateStats([r]).penaltiesPer18).toBe(27);
+  });
+});
+
 describe('holeWarnings', () => {
   it('flags impossible combinations', () => {
-    expect(holeWarnings(1, { strokes: 3, putts: 2, chips: 1, bunker: 0 })).toHaveLength(1);
-    expect(holeWarnings(1, { strokes: 4, putts: 2, chips: 1, bunker: 0 })).toHaveLength(0);
+    expect(holeWarnings(1, { strokes: 3, putts: 2, chips: 1, bunker: 0, penalties: 0 })).toHaveLength(1);
+    expect(holeWarnings(1, { strokes: 4, putts: 2, chips: 1, bunker: 0, penalties: 0 })).toHaveLength(0);
+    expect(holeWarnings(1, { strokes: 4, putts: 2, chips: 0, bunker: 0, penalties: 2 })).toHaveLength(1);
   });
 });
 
