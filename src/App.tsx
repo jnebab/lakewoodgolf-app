@@ -40,8 +40,11 @@ export default function App() {
     <div className={`app${route.name === 'play' ? ' app--play' : ''}`}>
       <header className="app-header">
         <a href={hrefFor({ name: 'home' })} className="brand">
-          <span className="brand-name">Lakewood</span>
-          <span className="brand-sub">Golf &amp; Country Club · Round Tracker</span>
+          <img className="brand-logo" src="./icon.svg" alt="" width="40" height="40" />
+          <span className="brand-text">
+            <span className="brand-name">Lakewood</span>
+            <span className="brand-sub">Golf &amp; Country Club · Round Tracker</span>
+          </span>
         </a>
       </header>
       <UpdateBanner />

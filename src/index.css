@@ -97,8 +97,28 @@ button,
   color: inherit;
   text-decoration: none;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
   line-height: 1.15;
+}
+
+.brand-logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.app--play .brand-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
 }
 
 .brand-name {
@@ -1140,6 +1160,13 @@ main {
 
   .brand-name {
     font-size: 1.1rem;
+  }
+
+  .brand-logo,
+  .app--play .brand-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
   }
 
   main {
