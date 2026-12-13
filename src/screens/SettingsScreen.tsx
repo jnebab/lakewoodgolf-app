@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { DEFAULT_RATINGS, RATING_SOURCE, TEES } from '../data/course';
 import type { CourseRatings, Rating, TeeId } from '../domain/types';
 import { TeeBadge } from '../components/common';
+import { InstallApp } from '../components/InstallApp';
 import { actions, getAppData, parseAppData, useAppData } from '../state/store';
 
 type Part = 'full' | 'front' | 'back';
@@ -137,6 +138,11 @@ export function SettingsScreen() {
           </button>
         </div>
         {saved && <p className="success">Saved. Your handicap has been recalculated.</p>}
+      </section>
+
+      <section>
+        <h2>Install app</h2>
+        <InstallApp variant="settings" />
       </section>
 
       <section>

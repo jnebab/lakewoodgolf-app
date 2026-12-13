@@ -1,3 +1,4 @@
+import { UpdateBanner } from './components/InstallApp';
 import { COURSE_LOCATION, COURSE_NAME } from './data/course';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -43,6 +44,7 @@ export default function App() {
           <span className="brand-sub">Golf &amp; Country Club · Round Tracker</span>
         </a>
       </header>
+      <UpdateBanner />
       <main>
         <Screen route={route} />
       </main>

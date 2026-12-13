@@ -2,6 +2,7 @@ import { FORMAT_LABELS } from '../data/course';
 import { sortRoundsChronologically } from '../domain/handicap';
 import { aggregateStats, formatToPar, roundStats } from '../domain/stats';
 import { StatTile, TeeBadge } from '../components/common';
+import { InstallApp } from '../components/InstallApp';
 import { fmt, formatDate, formatIndex } from '../utils/format';
 import { hrefFor } from '../state/router';
 import { useAppData } from '../state/store';
@@ -56,6 +57,8 @@ export function HomeScreen() {
       <a className="btn btn--primary btn--block" href={hrefFor({ name: 'new' })}>
         + Start new round
       </a>
+
+      <InstallApp variant="home" />
 
       {stats.rounds > 0 && (
         <section>

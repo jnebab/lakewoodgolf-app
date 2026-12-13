@@ -24,8 +24,10 @@ and calculating your **WHS / NGAP Handicap Index**. No GPS. You enter your stats
 - **Made for phones**: the hole-entry screen fits on one screen, even on an iPhone SE or a 320px
   Android. Its Prev/Next bar stays fixed at the bottom, and buttons are at least 44px tall.
   Tapping + quickly never zooms the page, and landscape mode is supported.
-- Works offline after the first visit. Add it to your Home Screen (Share → Add to Home Screen)
-  to use it like an app with a proper icon.
+- **Installable PWA**: add it to your Home Screen and it opens full screen like an app. Android
+  shows an **Install app** button, and on iPhone the app explains Share → Add to Home Screen.
+  It opens instantly and works fully offline on the course. An update banner appears when a new
+  version is deployed, and long-pressing the icon on Android offers a "New round" shortcut.
 - Data stays on your device (localStorage), with JSON export and import for backups.
 
 ## Course & Slope Ratings
@@ -64,6 +66,12 @@ npm run build    # type-check + production build to dist/
 
 The build uses a relative base path, so you can host `dist/` on any static host
 (GitHub Pages, Netlify, Vercel, etc.).
+
+### PWA
+
+`pwa/sw.template.js` is turned into `sw.js` at build time by a small Vite plugin in
+`vite.config.ts`. The plugin fills in the list of built files to pre-cache and a version hash,
+so every deploy updates the app on phones automatically.
 
 ### Project layout
 
