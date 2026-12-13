@@ -28,6 +28,16 @@ The app ships with **estimates** based on yardage. To get an index that matches 
 official values for each tee under **Settings → Course & Slope Ratings**. Ask the pro shop or
 check your NGAP account. Your handicap is recalculated as soon as you save.
 
+## Live app (GitHub Pages)
+
+https://jnebab.github.io/lakewoodgolf-app/
+
+The site is served from the prebuilt `docs/` folder. After changing the code, run
+`npm run build:pages` and commit `docs/`.
+
+One-time setup: **Settings → Pages → Build and deployment → Source: Deploy from a branch**,
+then pick the branch and the **/docs** folder and click **Save**.
+
 ## Development
 
 ```bash
