@@ -19,6 +19,9 @@ export interface TeeInfo {
   color: string;
 }
 
+/** Tee shot on a par 4 or par 5. */
+export type FairwayResult = 'hit' | 'left' | 'right';
+
 export interface HoleStats {
   /** Total strokes on the hole (including penalties). `null` = not entered yet. */
   strokes: number | null;
@@ -29,6 +32,8 @@ export interface HoleStats {
   bunker: number;
   /** Penalty strokes (already included in `strokes`). */
   penalties: number;
+  /** Fairway off the tee (par 4 and 5 only). `null` = not recorded. */
+  fairway: FairwayResult | null;
 }
 
 export interface Round {

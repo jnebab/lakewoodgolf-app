@@ -71,6 +71,11 @@ export function HomeScreen() {
             <StatTile label="Putts" value={fmt(stats.avgPuttsPer18)} sub={`${fmt(stats.puttsPerHole, 2)} / hole`} />
             <StatTile label="Chips & pitches" value={fmt(stats.chipsPer18)} />
             <StatTile label="Bunker shots" value={fmt(stats.bunkerPer18)} />
+            <StatTile
+              label="Fairways hit"
+              value={fmt(stats.fairwayPct, 0, '%')}
+              sub={stats.fairwayPct === null ? undefined : `Miss ${fmt(stats.missLeftPct, 0, '%')} L · ${fmt(stats.missRightPct, 0, '%')} R`}
+            />
             <StatTile label="Greens in reg." value={fmt(stats.girPct, 0, '%')} />
             <StatTile label="Scrambling" value={fmt(stats.scramblePct, 0, '%')} />
             <StatTile label="Sand saves" value={fmt(stats.sandSavePct, 0, '%')} />

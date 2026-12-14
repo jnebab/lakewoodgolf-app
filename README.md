@@ -8,7 +8,8 @@ and calculating your **WHS / NGAP Handicap Index**. No GPS. You enter your stats
 - **Tee boxes**: Gold, Blue, Silver, White and Red, with per-hole yardages, pars and handicap
   (stroke index) taken from the official scorecard.
 - **Round length**: 18 holes, Front 9 or Back 9.
-- **Per hole**: total strokes, putts, chip/pitch shots, greenside bunker shots and penalty strokes.
+- **Per hole**: total strokes, putts, chip/pitch shots, greenside bunker shots, penalty strokes, and
+  fairway hit / missed left / missed right on par 4s and 5s.
 - **Practice rounds**: mark a round as practice, when you start it or later. Its stats are kept,
   but it never counts toward your handicap.
 - **Delete** a round from its summary screen, or while you are playing it.
@@ -19,7 +20,7 @@ and calculating your **WHS / NGAP Handicap Index**. No GPS. You enter your stats
   - Exceptional Score Reduction, soft cap and hard cap against your 365-day Low Index
   - 9-hole rounds: combined with an expected 9-hole score once you have an index, or paired
     with another 9-hole score before that
-- **Stats**: putts, chips/pitches and bunker shots per 18, greens in regulation (derived from
+- **Stats**: fairways hit (with left/right misses), putts, chips/pitches and bunker shots per 18, greens in regulation (derived from
   strokes − putts), scrambling, sand saves, and 1-putts and 3-putts.
 - **Made for phones**: the hole-entry screen fits on one screen, even on an iPhone SE or a 320px
   Android. Its Prev/Next bar stays fixed at the bottom, and buttons are at least 44px tall.
@@ -28,7 +29,8 @@ and calculating your **WHS / NGAP Handicap Index**. No GPS. You enter your stats
   shows an **Install app** button, and on iPhone the app explains Share → Add to Home Screen.
   It opens instantly and works fully offline on the course. An update banner appears when a new
   version is deployed, and long-pressing the icon on Android offers a "New round" shortcut.
-- Data stays on your device (localStorage), with JSON export and import for backups.
+- Data stays on your device (localStorage), with JSON backup (share sheet on phones) and import.
+  On iPhone the Home Screen app has its own storage: removing its icon deletes its rounds, so back up first.
 
 ## Course & Slope Ratings
 

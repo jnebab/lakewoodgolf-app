@@ -1,5 +1,5 @@
 import { getTee } from '../data/course';
-import type { TeeId } from '../domain/types';
+import type { FairwayResult, TeeId } from '../domain/types';
 
 export function TeeBadge({ teeId, showName = true }: { teeId: TeeId; showName?: boolean }) {
   const tee = getTee(teeId);
@@ -54,6 +54,35 @@ export function StatTile({ label, value, sub }: { label: string; value: string; 
       <div className="stat-value">{value}</div>
       <div className="stat-label">{label}</div>
       {sub && <div className="stat-sub">{sub}</div>}
+    </div>
+  );
+}
+
+const FAIRWAY_OPTIONS: { value: FairwayResult; label: string; aria: string }[] = [
+  { value: 'left', label: '← Left', aria: 'Missed left' },
+  { value: 'hit', label: '✓ Hit', aria: 'Fairway hit' },
+  { value: 'right', label: 'Right →', aria: 'Missed right' },
+];
+
+/** Fairway off the tee. Tapping the selected option again clears it. */
+export function FairwayPicker({ value, onChange }: { value: FairwayResult | null; onChange: (v: FairwayResult | null) => void }) {
+  return (
+    <div className="fairway" role="group" aria-label="Fairway">
+      <span className="fairway-label">Fairway</span>
+      <div className="fairway-options">
+        {FAIRWAY_OPTIONS.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            className={`fairway-${o.value}${value === o.value ? ' active' : ''}`}
+            aria-pressed={value === o.value}
+            aria-label={o.aria}
+            onClick={() => onChange(value === o.value ? null : o.value)}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

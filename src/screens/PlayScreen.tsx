@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { FORMAT_LABELS, holesForFormat } from '../data/course';
 import { playingCourseHandicap, strokesReceived } from '../domain/handicap';
 import { formatToPar, holeWarnings, isHoleScored, roundStats } from '../domain/stats';
-import { Counter, PracticeToggle, Stepper, TeeBadge } from '../components/common';
+import { Counter, FairwayPicker, PracticeToggle, Stepper, TeeBadge } from '../components/common';
 import { formatCourseHandicap } from '../utils/format';
 import { hrefFor, navigate } from '../state/router';
 import { actions, emptyHole, useAppData } from '../state/store';
@@ -156,6 +156,7 @@ export function PlayScreen({ roundId, hole }: { roundId: string; hole?: number }
           </div>
         </div>
 
+        {current.par >= 4 && <FairwayPicker value={stats.fairway} onChange={(fairway) => update({ fairway })} />}
         <Stepper label="Putts" value={stats.putts} max={10} onChange={(v) => update({ putts: v })} />
         <div className="counter-row">
           <Counter label="Chips" name="Chips / pitches" value={stats.chips} onChange={(v) => update({ chips: v })} />

@@ -19,7 +19,7 @@ describe('parseAppData', () => {
       settings: { ratingsConfirmed: false, ratings: {} },
     });
     expect(data.rounds[0].practice).toBe(false);
-    expect(data.rounds[0].holes[1]).toEqual({ strokes: 5, putts: 2, chips: 1, bunker: 0, penalties: 0 });
+    expect(data.rounds[0].holes[1]).toEqual({ strokes: 5, putts: 2, chips: 1, bunker: 0, penalties: 0, fairway: null });
   });
 
   it('rejects files that are not backups', () => {

@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_RATINGS, holesForFormat } from '../data/course';
-import type { AppData, HoleStats, Round, RoundFormat, Settings, TeeId } from '../domain/types';
+import type { AppData, FairwayResult, HoleStats, Round, RoundFormat, Settings, TeeId } from '../domain/types';
 
 const STORAGE_KEY = 'lakewood-golf:v1';
+const FAIRWAYS: readonly FairwayResult[] = ['hit', 'left', 'right'];
 
 export function defaultData(): AppData {
   return {
@@ -37,28 +38,60 @@ export function parseAppData(raw: unknown): AppData {
 /** Fills in fields added after a round was saved (older versions of the app). */
 function normalizeRound(round: Round): Round {
   const holes: Record<number, HoleStats> = {};
-  for (const [n, h] of Object.entries(round.holes ?? {})) holes[Number(n)] = { ...emptyHole(), ...h };
+  for (const [n, h] of Object.entries(round.holes ?? {})) {
+    const hole = { ...emptyHole(), ...h };
+    if (!FAIRWAYS.includes(hole.fairway as FairwayResult)) hole.fairway = null;
+    holes[Number(n)] = hole;
+  }
   return { ...round, practice: Boolean(round.practice), holes };
 }
 
-function load(): AppData {
+/**
+ * Reads the saved data. Returns null when nothing is saved. If what is saved
+ * can't be read, it is copied to a separate key first so the next save never
+ * destroys it.
+ */
+function readStored(): AppData | null {
+  let json: string | null;
   try {
-    const json = localStorage.getItem(STORAGE_KEY);
-    return json ? parseAppData(JSON.parse(json)) : defaultData();
+    json = localStorage.getItem(STORAGE_KEY);
   } catch {
-    return defaultData();
+    return null;
+  }
+  if (!json) return null;
+  try {
+    return parseAppData(JSON.parse(json));
+  } catch {
+    try {
+      localStorage.setItem(`${STORAGE_KEY}:unreadable-${Date.now()}`, json);
+    } catch {
+      // Nowhere to keep a copy.
+    }
+    return null;
   }
 }
 
-let state: AppData = load();
+let state: AppData = readStored() ?? defaultData();
 const listeners = new Set<() => void>();
 
 function emit() {
   for (const l of listeners) l();
 }
 
+/** Picks up changes saved by another window or copy of the app. */
+function refresh() {
+  const stored = readStored();
+  if (stored && JSON.stringify(stored) !== JSON.stringify(state)) {
+    state = stored;
+    emit();
+  }
+}
+
 function setState(update: (prev: AppData) => AppData) {
-  state = update(state);
+  // Always build on what is saved now, not on what this window loaded earlier:
+  // a copy of the app left open in the background must never overwrite rounds
+  // saved since by another window.
+  state = update(readStored() ?? state);
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
@@ -70,15 +103,19 @@ function setState(update: (prev: AppData) => AppData) {
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === STORAGE_KEY) {
-      state = load();
-      emit();
-    }
+    if (e.key === STORAGE_KEY) refresh();
+  };
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') refresh();
   };
   window.addEventListener('storage', onStorage);
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', onVisible);
   return () => {
     listeners.delete(listener);
     window.removeEventListener('storage', onStorage);
+    window.removeEventListener('pageshow', refresh);
+    document.removeEventListener('visibilitychange', onVisible);
   };
 }
 
@@ -96,7 +133,7 @@ const newId = () =>
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 export function emptyHole(): HoleStats {
-  return { strokes: null, putts: 0, chips: 0, bunker: 0, penalties: 0 };
+  return { strokes: null, putts: 0, chips: 0, bunker: 0, penalties: 0, fairway: null };
 }
 
 const mapRound = (id: string, fn: (r: Round) => Round) =>

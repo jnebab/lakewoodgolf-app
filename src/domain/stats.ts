@@ -12,6 +12,11 @@ export interface RoundStats {
   chips: number;
   bunker: number;
   penalties: number;
+  /** Fairways hit off the tee (par 4 and 5 holes with a recorded tee shot). */
+  fairwaysHit: number;
+  fairwaysMissedLeft: number;
+  fairwaysMissedRight: number;
+  fairwayChances: number;
   /** Green in regulation: strokes − putts ≤ par − 2. */
   greensInRegulation: number;
   onePutts: number;
@@ -44,6 +49,10 @@ export function roundStats(round: Round): RoundStats {
     chips: 0,
     bunker: 0,
     penalties: 0,
+    fairwaysHit: 0,
+    fairwaysMissedLeft: 0,
+    fairwaysMissedRight: 0,
+    fairwayChances: 0,
     greensInRegulation: 0,
     onePutts: 0,
     threePutts: 0,
@@ -62,6 +71,12 @@ export function roundStats(round: Round): RoundStats {
     s.chips += h.chips;
     s.bunker += h.bunker;
     s.penalties += h.penalties;
+    if (hole.par >= 4 && h.fairway) {
+      s.fairwayChances += 1;
+      if (h.fairway === 'hit') s.fairwaysHit += 1;
+      else if (h.fairway === 'left') s.fairwaysMissedLeft += 1;
+      else s.fairwaysMissedRight += 1;
+    }
     if (h.putts === 1) s.onePutts += 1;
     if (h.putts >= 3) s.threePutts += 1;
     const gir = holeGir(hole.par, h);
@@ -104,6 +119,9 @@ export interface AggregateStats {
   chipsPer18: number | null;
   bunkerPer18: number | null;
   penaltiesPer18: number | null;
+  fairwayPct: number | null;
+  missLeftPct: number | null;
+  missRightPct: number | null;
   girPct: number | null;
   scramblePct: number | null;
   sandSavePct: number | null;
@@ -127,6 +145,9 @@ export function aggregateStats(rounds: readonly Round[]): AggregateStats {
     chipsPer18: per18(sum('chips'), holes),
     bunkerPer18: per18(sum('bunker'), holes),
     penaltiesPer18: per18(sum('penalties'), holes),
+    fairwayPct: pct(sum('fairwaysHit'), sum('fairwayChances')),
+    missLeftPct: pct(sum('fairwaysMissedLeft'), sum('fairwayChances')),
+    missRightPct: pct(sum('fairwaysMissedRight'), sum('fairwayChances')),
     girPct: pct(sum('greensInRegulation'), holes),
     scramblePct: pct(sum('scrambles'), sum('scrambleChances')),
     sandSavePct: pct(sum('sandSaves'), sum('sandSaveChances')),

@@ -41,14 +41,28 @@ export function SettingsScreen() {
     setSaved(true);
   };
 
-  const exportData = () => {
-    const blob = new Blob([JSON.stringify(getAppData(), null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
+  const exportData = async () => {
+    const data = getAppData();
+    const name = `lakewood-golf-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const file = new File([JSON.stringify(data, null, 2)], name, { type: 'application/json' });
+    // Phones: open the share sheet so the file can go to Files, iCloud Drive,
+    // Google Drive or a chat. Downloads are unreliable in Home Screen apps.
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Lakewood golf backup' });
+        setMessage(`Backup of ${data.rounds.length} rounds shared.`);
+      } catch (e) {
+        if ((e as Error).name !== 'AbortError') setMessage(`Backup failed: ${(e as Error).message}`);
+      }
+      return;
+    }
+    const url = URL.createObjectURL(file);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `lakewood-golf-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = name;
     a.click();
     URL.revokeObjectURL(url);
+    setMessage(`Backup of ${data.rounds.length} rounds saved.`);
   };
 
   const importData = async (file: File) => {
@@ -148,12 +162,16 @@ export function SettingsScreen() {
       <section>
         <h2>Backup</h2>
         <p className="muted small">
-          Rounds are stored only on this device, in this browser. Export a backup now and then, or to move to another
+          Rounds are stored only on this device, in this browser. Save a backup now and then, or to move to another
           phone.
         </p>
+        <p className="notice small">
+          <strong>iPhone / iPad:</strong> the Home Screen app keeps its own rounds, separate from Safari. Removing the
+          Home Screen icon deletes them. Save a backup before you remove or re-add the icon, then import it.
+        </p>
         <div className="button-row">
-          <button type="button" className="btn" onClick={exportData}>
-            Export backup
+          <button type="button" className="btn" onClick={() => void exportData()}>
+            Save backup
           </button>
           <button type="button" className="btn" onClick={() => fileInput.current?.click()}>
             Import backup

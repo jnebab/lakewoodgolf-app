@@ -1048,6 +1048,49 @@ main {
   padding: 0.45rem 0.75rem;
 }
 
+.fairway {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-left: 0.75rem;
+}
+
+.fairway-label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fairway-options {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fairway-options button {
+  min-width: 0;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--green-100);
+  color: var(--green-900);
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fairway-options button.active {
+  background: var(--green-600);
+  border-color: transparent;
+  color: #fff;
+}
+
+.fairway-options .fairway-left.active,
+.fairway-options .fairway-right.active {
+  background: #b7791f;
+}
+
 .counter-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1190,6 +1233,45 @@ main {
   }
 }
 
+/* Short screens (iPhone SE, small Android): keep every hole input above the action bar. */
+@media (max-height: 720px) {
+  .play > * + * {
+    margin-top: 0.45rem;
+  }
+
+  .play .hole-entry {
+    gap: 0.4rem;
+  }
+
+  .play .hole-header {
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .play .hole-number {
+    font-size: 2rem;
+  }
+
+  .play .stepper--large .stepper-controls button {
+    width: 50px;
+    height: 50px;
+  }
+
+  .play .stepper {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+  }
+
+  .play .counter {
+    padding-top: 0.35rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .play .counter output {
+    font-size: 1.4rem;
+  }
+}
+
 /* Very narrow phones (320–360px) */
 @media (max-width: 360px) {
   main {
@@ -1228,6 +1310,15 @@ main {
 
   .stepper--large .stepper-controls output {
     min-width: 2ch;
+  }
+
+  .fairway {
+    gap: 0.4rem;
+    padding-left: 0.4rem;
+  }
+
+  .fairway-options button {
+    font-size: 0.8rem;
   }
 }
 

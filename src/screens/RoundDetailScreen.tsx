@@ -59,6 +59,11 @@ export function RoundDetailScreen({ roundId }: { roundId: string }) {
         <StatTile label="Chips & pitches" value={String(s.chips)} />
         <StatTile label="Bunker shots" value={String(s.bunker)} sub={s.sandSaveChances ? `${s.sandSaves}/${s.sandSaveChances} sand saves` : undefined} />
         <StatTile label="Penalty strokes" value={String(s.penalties)} />
+        <StatTile
+          label="Fairways hit"
+          value={s.fairwayChances ? `${s.fairwaysHit}/${s.fairwayChances}` : '—'}
+          sub={s.fairwayChances ? `${s.fairwaysMissedLeft} left · ${s.fairwaysMissedRight} right` : 'Not recorded'}
+        />
         <StatTile label="Greens in reg." value={`${s.greensInRegulation}/${s.holesPlayed}`} />
         <StatTile label="Scrambling" value={s.scrambleChances ? `${s.scrambles}/${s.scrambleChances}` : '—'} />
       </div>
@@ -115,6 +120,7 @@ export function RoundDetailScreen({ roundId }: { roundId: string }) {
                 <th>Chip</th>
                 <th>Bunk</th>
                 <th>Pen</th>
+                <th>FW</th>
                 <th>GIR</th>
               </tr>
             </thead>
@@ -133,6 +139,7 @@ export function RoundDetailScreen({ roundId }: { roundId: string }) {
                     <td>{hs?.chips ?? '–'}</td>
                     <td>{hs?.bunker ?? '–'}</td>
                     <td>{hs?.penalties ?? '–'}</td>
+                    <td>{h.par < 4 ? '' : hs?.fairway === 'hit' ? '✓' : hs?.fairway === 'left' ? '←' : hs?.fairway === 'right' ? '→' : ''}</td>
                     <td>{scored ? (holeGir(h.par, hs) ? '✓' : '') : ''}</td>
                   </tr>
                 );
@@ -148,6 +155,7 @@ export function RoundDetailScreen({ roundId }: { roundId: string }) {
                 <td>{nine.reduce((a, h) => a + (round.holes[h.number]?.chips ?? 0), 0)}</td>
                 <td>{nine.reduce((a, h) => a + (round.holes[h.number]?.bunker ?? 0), 0)}</td>
                 <td>{nine.reduce((a, h) => a + (round.holes[h.number]?.penalties ?? 0), 0)}</td>
+                <td>{nine.filter((h) => h.par >= 4 && round.holes[h.number]?.fairway === 'hit').length}</td>
                 <td>{nine.filter((h) => { const hs = round.holes[h.number]; return isHoleScored(hs) && holeGir(h.par, hs); }).length}</td>
               </tr>
             </tfoot>

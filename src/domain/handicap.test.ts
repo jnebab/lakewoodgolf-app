@@ -36,7 +36,7 @@ function makeRound(
       const extra = Math.floor(overPar / list.length) + (i < overPar % list.length ? 1 : 0);
       strokes = h.par + extra;
     }
-    holes[h.number] = { strokes, putts: 2, chips: 0, bunker: 0, penalties: 0 };
+    holes[h.number] = { strokes, putts: 2, chips: 0, bunker: 0, penalties: 0, fairway: null };
   });
   seq += 1;
   return { id: `r${seq}`, date, teeId: 'white', format, holes, status: 'completed', practice: false, createdAt: seq };
