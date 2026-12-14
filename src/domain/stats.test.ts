@@ -3,7 +3,7 @@ import { aggregateStats, formatToPar, holeWarnings, roundStats } from './stats';
 import type { Round } from './types';
 
 function round(holes: Round['holes'], status: Round['status'] = 'completed'): Round {
-  return { id: 'x', date: '2026-01-01', teeId: 'blue', format: 'front9', holes, status, practice: false, createdAt: 1 };
+  return { id: 'x', date: '2026-01-01', teeId: 'blue', format: 'front9', holes, status, practice: false, createdAt: 1, updatedAt: 1 };
 }
 
 describe('roundStats', () => {

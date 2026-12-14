@@ -48,6 +48,8 @@ export interface Round {
   /** Practice rounds are tracked for stats but never count toward the handicap. */
   practice: boolean;
   createdAt: number;
+  /** Last change (ms). Used to merge rounds between devices: the newest change wins. */
+  updatedAt: number;
 }
 
 export interface Rating {
@@ -66,10 +68,14 @@ export interface Settings {
   ratings: CourseRatings;
   /** True once the user has saved their own ratings in Settings; otherwise the built-in defaults are used. */
   ratingsConfirmed: boolean;
+  /** Last change (ms), for syncing between devices. 0 = never changed. */
+  updatedAt: number;
 }
 
 export interface AppData {
   version: 1;
   rounds: Round[];
   settings: Settings;
+  /** Deleted round id → when it was deleted (ms), so deletions reach your other devices. */
+  deletedRounds: Record<string, number>;
 }

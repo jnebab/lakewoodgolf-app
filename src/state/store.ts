@@ -9,7 +9,8 @@ export function defaultData(): AppData {
   return {
     version: 1,
     rounds: [],
-    settings: { ratings: structuredClone(DEFAULT_RATINGS), ratingsConfirmed: false },
+    settings: { ratings: structuredClone(DEFAULT_RATINGS), ratingsConfirmed: false, updatedAt: 0 },
+    deletedRounds: {},
   };
 }
 
@@ -20,30 +21,36 @@ export function parseAppData(raw: unknown): AppData {
   if (data.version !== 1 || !Array.isArray(data.rounds) || !data.settings) {
     throw new Error('Unsupported backup format');
   }
-  const defaults = defaultData();
   const rounds = data.rounds.map(normalizeRound);
-  const custom = Boolean(data.settings.ratingsConfirmed);
+  const deletedRounds: Record<string, number> = {};
+  for (const [id, at] of Object.entries(data.deletedRounds ?? {})) {
+    if (typeof at === 'number' && !rounds.some((r) => r.id === id)) deletedRounds[id] = at;
+  }
+  return { version: 1, rounds, settings: normalizeSettings(data.settings), deletedRounds };
+}
+
+export function normalizeSettings(settings: Partial<Settings>): Settings {
+  const defaults = defaultData().settings;
+  const custom = Boolean(settings.ratingsConfirmed);
   return {
-    version: 1,
-    rounds,
-    settings: {
-      ratingsConfirmed: custom,
-      // Ratings the user never saved are the built-in defaults: always use the
-      // latest ones so updated official values reach existing installs.
-      ratings: custom ? { ...defaults.settings.ratings, ...data.settings.ratings } : defaults.settings.ratings,
-    },
+    ratingsConfirmed: custom,
+    // Ratings the user never saved are the built-in defaults: always use the
+    // latest ones so updated official values reach existing installs.
+    ratings: custom ? { ...defaults.ratings, ...settings.ratings } : defaults.ratings,
+    updatedAt: typeof settings.updatedAt === 'number' ? settings.updatedAt : 0,
   };
 }
 
 /** Fills in fields added after a round was saved (older versions of the app). */
-function normalizeRound(round: Round): Round {
+export function normalizeRound(round: Round): Round {
   const holes: Record<number, HoleStats> = {};
   for (const [n, h] of Object.entries(round.holes ?? {})) {
     const hole = { ...emptyHole(), ...h };
     if (!FAIRWAYS.includes(hole.fairway as FairwayResult)) hole.fairway = null;
     holes[Number(n)] = hole;
   }
-  return { ...round, practice: Boolean(round.practice), holes };
+  const updatedAt = typeof round.updatedAt === 'number' ? round.updatedAt : round.createdAt ?? 0;
+  return { ...round, practice: Boolean(round.practice), holes, updatedAt };
 }
 
 /**
@@ -91,7 +98,14 @@ function setState(update: (prev: AppData) => AppData) {
   // Always build on what is saved now, not on what this window loaded earlier:
   // a copy of the app left open in the background must never overwrite rounds
   // saved since by another window.
-  state = update(readStored() ?? state);
+  const base = readStored() ?? state;
+  const next = update(base);
+  if (next === base) {
+    // Nothing changed (e.g. a sync that found nothing new): no write, no re-render.
+    state = base;
+    return;
+  }
+  state = next;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
@@ -127,6 +141,15 @@ export function getAppData(): AppData {
   return state;
 }
 
+/** Notifies on every change in this window (used by cloud sync). */
+export function watchStore(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** A change time that is always later than the previous one, even if the clock is behind. */
+const stamp = (previous = 0) => Math.max(Date.now(), previous + 1);
+
 const newId = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
     ? crypto.randomUUID()
@@ -136,15 +159,26 @@ export function emptyHole(): HoleStats {
   return { strokes: null, putts: 0, chips: 0, bunker: 0, penalties: 0, fairway: null };
 }
 
-const mapRound = (id: string, fn: (r: Round) => Round) =>
-  setState((s) => ({ ...s, rounds: s.rounds.map((r) => (r.id === id ? fn(r) : r)) }));
+const mapRound = (id: string, fn: (r: Round) => Omit<Round, 'updatedAt'>) =>
+  setState((s) => ({
+    ...s,
+    rounds: s.rounds.map((r) => (r.id === id ? { ...fn(r), updatedAt: stamp(r.updatedAt) } : r)),
+  }));
+
+/** Removes rounds, remembering when, so the deletion also reaches your other devices. */
+function withoutRounds(s: AppData, ids: ReadonlySet<string>): AppData {
+  const deletedRounds = { ...s.deletedRounds };
+  for (const r of s.rounds) if (ids.has(r.id)) deletedRounds[r.id] = stamp(r.updatedAt);
+  return { ...s, rounds: s.rounds.filter((r) => !ids.has(r.id)), deletedRounds };
+}
 
 export const actions = {
   createRound(input: { date: string; teeId: TeeId; format: RoundFormat; practice: boolean }): string {
     const id = newId();
     const holes: Record<number, HoleStats> = {};
     for (const h of holesForFormat(input.format)) holes[h.number] = emptyHole();
-    const round: Round = { id, ...input, holes, status: 'in-progress', createdAt: Date.now() };
+    const now = Date.now();
+    const round: Round = { id, ...input, holes, status: 'in-progress', createdAt: now, updatedAt: now };
     setState((s) => ({ ...s, rounds: [...s.rounds, round] }));
     return id;
   },
@@ -166,18 +200,38 @@ export const actions = {
   },
 
   deleteRound(roundId: string) {
-    setState((s) => ({ ...s, rounds: s.rounds.filter((r) => r.id !== roundId) }));
+    setState((s) => withoutRounds(s, new Set([roundId])));
   },
 
-  updateSettings(settings: Settings) {
-    setState((s) => ({ ...s, settings }));
+  updateSettings(settings: Omit<Settings, 'updatedAt'>) {
+    setState((s) => ({ ...s, settings: { ...settings, updatedAt: stamp(s.settings.updatedAt) } }));
   },
 
+  /** Import a backup: it replaces everything, on this device and (when signed in) in the cloud. */
   replaceAll(data: AppData) {
-    setState(() => data);
+    setState((s) => {
+      const keep = new Set(data.rounds.map((r) => r.id));
+      const cleared = withoutRounds(s, new Set(s.rounds.map((r) => r.id).filter((id) => !keep.has(id))));
+      const now = Date.now();
+      return {
+        version: 1,
+        rounds: data.rounds.map((r) => ({ ...r, updatedAt: now })),
+        settings: { ...data.settings, updatedAt: stamp(s.settings.updatedAt) },
+        deletedRounds: Object.fromEntries(Object.entries(cleared.deletedRounds).filter(([id]) => !keep.has(id))),
+      };
+    });
   },
 
+  /** Delete every round and reset settings (on this device and, when signed in, in the cloud). */
   resetAll() {
-    setState(() => defaultData());
+    setState((s) => {
+      const cleared = withoutRounds(s, new Set(s.rounds.map((r) => r.id)));
+      return { ...defaultData(), deletedRounds: cleared.deletedRounds, settings: { ...defaultData().settings, updatedAt: stamp(s.settings.updatedAt) } };
+    });
+  },
+
+  /** Apply changes merged from the cloud. Change times are kept as they are. */
+  applyRemote(update: (prev: AppData) => AppData) {
+    setState(update);
   },
 };

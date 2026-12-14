@@ -2,6 +2,7 @@ import { FORMAT_LABELS } from '../data/course';
 import { sortRoundsChronologically } from '../domain/handicap';
 import { aggregateStats, formatToPar, roundStats } from '../domain/stats';
 import { StatTile, TeeBadge } from '../components/common';
+import { SignInCard } from '../components/CloudAccount';
 import { InstallApp } from '../components/InstallApp';
 import { fmt, formatDate, formatIndex } from '../utils/format';
 import { hrefFor } from '../state/router';
@@ -58,6 +59,7 @@ export function HomeScreen() {
         + Start new round
       </a>
 
+      <SignInCard />
       <InstallApp variant="home" />
 
       {stats.rounds > 0 && (

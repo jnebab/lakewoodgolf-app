@@ -91,6 +91,10 @@ button,
   position: sticky;
   top: 0;
   z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .brand {
@@ -1319,6 +1323,108 @@ main {
 
   .fairway-options button {
     font-size: 0.8rem;
+  }
+}
+
+/* ---------- Account & cloud sync ---------- */
+.btn--google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: #fff;
+  color: #1f1f1f;
+  border: 1px solid #c8cdd2;
+  font-weight: 600;
+}
+
+.signin-card {
+  border-color: var(--green-600);
+}
+
+.signin-card h2 {
+  margin-top: 0;
+}
+
+.signin-card .btn--google {
+  margin-top: 0.75rem;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.account-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.account-avatar--letter {
+  display: grid;
+  place-items: center;
+  background: var(--green-100);
+  color: var(--green-900);
+  font-weight: 700;
+}
+
+.account-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sync-status {
+  margin: 0.75rem 0;
+  font-size: 0.92rem;
+}
+
+.sync-status--synced {
+  color: var(--green-600);
+  font-weight: 600;
+}
+
+.sync-status--error {
+  color: #9a3412;
+}
+
+.sync-indicator {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -0.5rem -0.5rem -0.5rem 0;
+  color: #fff;
+  border-radius: 50%;
+}
+
+.sync-indicator--offline,
+.sync-indicator--error {
+  color: var(--gold);
+}
+
+.sync-dot {
+  animation: sync-pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes sync-pulse {
+  from {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sync-dot {
+    animation: none;
   }
 }
 

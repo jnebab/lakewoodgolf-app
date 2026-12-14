@@ -1,8 +1,8 @@
 /* Lakewood Golf service worker (generated at build time from pwa/sw.template.js). */
-const VERSION = '42c0297f1135';
+const VERSION = 'a01aa341a3ab';
 const CACHE = `lakewood-golf-${VERSION}`;
 /** App shell: every file needed to start the app with no signal. Paths are relative to the scope. */
-const PRECACHE = ["./","index.html","manifest.webmanifest","icon.svg","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","assets/index-CFVrOfyE.css","assets/index-Ch2wKUE7.js"];
+const PRECACHE = ["./","index.html","manifest.webmanifest","icon.svg","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","assets/dist-BLm7Vzq0.js","assets/index-Pkkj9Tpq.css","assets/index-s--o4yRa.js","assets/supabaseRemote-Cf4FMHOl.js"];
 /** How long to wait for the network before using the saved copy of the page. */
 const NETWORK_TIMEOUT_MS = 3000;
 

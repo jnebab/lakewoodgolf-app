@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { DEFAULT_RATINGS, RATING_SOURCE, TEES } from '../data/course';
 import type { CourseRatings, Rating, TeeId } from '../domain/types';
 import { TeeBadge } from '../components/common';
+import { AccountSection } from '../components/CloudAccount';
+import { useCloud } from '../sync/cloud';
 import { InstallApp } from '../components/InstallApp';
 import { actions, getAppData, parseAppData, useAppData } from '../state/store';
 
@@ -13,6 +15,7 @@ function readRating(r: CourseRatings[TeeId], part: Part): Rating {
 
 export function SettingsScreen() {
   const { settings } = useAppData();
+  const cloud = useCloud();
   const [draft, setDraft] = useState<CourseRatings>(settings.ratings);
   const [saved, setSaved] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -68,7 +71,7 @@ export function SettingsScreen() {
   const importData = async (file: File) => {
     try {
       const data = parseAppData(JSON.parse(await file.text()));
-      if (!window.confirm(`Replace all current data with ${data.rounds.length} rounds from the backup?`)) return;
+      if (!window.confirm(`Replace all current rounds with the ${data.rounds.length} rounds in this backup? If you are signed in, this also replaces them in your account.`)) return;
       actions.replaceAll(data);
       setDraft(data.settings.ratings);
       setMessage(`Imported ${data.rounds.length} rounds.`);
@@ -80,6 +83,11 @@ export function SettingsScreen() {
   return (
     <div className="screen">
       <h1>Settings</h1>
+
+      <section>
+        <h2>Account &amp; cloud backup</h2>
+        <AccountSection />
+      </section>
 
       <section>
         <h2>Course & Slope Ratings</h2>
@@ -162,13 +170,16 @@ export function SettingsScreen() {
       <section>
         <h2>Backup</h2>
         <p className="muted small">
-          Rounds are stored only on this device, in this browser. Save a backup now and then, or to move to another
-          phone.
+          {cloud.user
+            ? 'You are signed in, so your rounds are backed up to your cloud account. A backup file is an extra copy you keep yourself.'
+            : 'Without signing in, rounds are stored only on this device, in this browser. Save a backup now and then, or to move to another phone.'}
         </p>
-        <p className="notice small">
-          <strong>iPhone / iPad:</strong> the Home Screen app keeps its own rounds, separate from Safari. Removing the
-          Home Screen icon deletes them. Save a backup before you remove or re-add the icon, then import it.
-        </p>
+        {!cloud.user && (
+          <p className="notice small">
+            <strong>iPhone / iPad:</strong> the Home Screen app keeps its own rounds, separate from Safari. Removing the
+            Home Screen icon deletes them. Sign in above, or save a backup before you remove or re-add the icon.
+          </p>
+        )}
         <div className="button-row">
           <button type="button" className="btn" onClick={() => void exportData()}>
             Save backup
@@ -209,7 +220,7 @@ export function SettingsScreen() {
           type="button"
           className="btn btn--danger"
           onClick={() => {
-            if (window.confirm('Delete ALL rounds and settings from this device?')) {
+            if (window.confirm('Delete ALL rounds and settings? If you are signed in, they are also deleted from your account and your other devices.')) {
               actions.resetAll();
               setDraft(structuredClone(DEFAULT_RATINGS));
             }

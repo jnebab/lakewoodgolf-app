@@ -1,3 +1,4 @@
+import { SyncIndicator } from './components/CloudAccount';
 import { UpdateBanner } from './components/InstallApp';
 import { COURSE_LOCATION, COURSE_NAME } from './data/course';
 import { HistoryScreen } from './screens/HistoryScreen';
@@ -46,6 +47,7 @@ export default function App() {
             <span className="brand-sub">Golf &amp; Country Club · Round Tracker</span>
           </span>
         </a>
+        <SyncIndicator />
       </header>
       <UpdateBanner />
       <main>

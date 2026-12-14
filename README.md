@@ -29,8 +29,11 @@ and calculating your **WHS / NGAP Handicap Index**. No GPS. You enter your stats
   shows an **Install app** button, and on iPhone the app explains Share → Add to Home Screen.
   It opens instantly and works fully offline on the course. An update banner appears when a new
   version is deployed, and long-pressing the icon on Android offers a "New round" shortcut.
-- Data stays on your device (localStorage), with JSON backup (share sheet on phones) and import.
-  On iPhone the Home Screen app has its own storage: removing its icon deletes its rounds, so back up first.
+- Data is saved on the device first (localStorage), so scoring works with no signal.
+- **Cloud backup & sync (optional)**: sign in with Google to back up every round to Supabase and
+  keep Safari, the Home Screen app and other devices in sync. Setup: [`supabase/SETUP.md`](supabase/SETUP.md).
+- JSON backup file (share sheet on phones) and import. On iPhone the Home Screen app has its own
+  storage: removing its icon deletes its rounds unless you're signed in or have a backup.
 
 ## Course & Slope Ratings
 
@@ -75,6 +78,11 @@ The build uses a relative base path, so you can host `dist/` on any static host
 `vite.config.ts`. The plugin fills in the list of built files to pre-cache and a version hash,
 so every deploy updates the app on phones automatically.
 
+### Cloud backup
+
+Optional. Without `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` the app runs
+device-only and hides sign-in. See [`supabase/SETUP.md`](supabase/SETUP.md) and `.env.example`.
+
 ### Project layout
 
 ```
@@ -84,5 +92,8 @@ src/
   domain/stats.ts       Round and aggregate stats
   state/store.ts        localStorage-backed store (useSyncExternalStore)
   state/router.ts       Tiny hash router
+  sync/engine.ts        Cloud sync: merge + upload, backend-agnostic (unit tested)
+  sync/cloud.ts         Google sign-in (Supabase Auth) and background sync
   screens/              Home, New round, Play (hole entry), Round detail, History, Settings
+supabase/               Database schema (tables + row-level security) and setup guide
 ```
